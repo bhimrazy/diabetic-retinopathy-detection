@@ -52,12 +52,14 @@ A PyTorch Lightning pipeline for the [Kaggle diabetic retinopathy (EyePACS) data
 ### 1. Install
 
 ```bash
-git clone https://github.com/bhimrazy/diabetic-retinopathy-detection.git
+GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/bhimrazy/diabetic-retinopathy-detection.git
 cd diabetic-retinopathy-detection
-pip install -r requirements.txt
+pip install -r requirements.txt opencv-python-headless matplotlib
 ```
 
-Downloading the data needs a [Kaggle API key](https://www.kaggle.com/docs/api) and the competition's rules accepted on Kaggle.
+You need Python 3.9 to 3.12 and about 100 GB of free disk. On Linux, `requirements.txt` installs CPU-only PyTorch; install a CUDA build to train on a GPU.
+
+Downloading the data needs a [Kaggle API key](https://www.kaggle.com/docs/api) and the competition's rules accepted on Kaggle. The images are covered by the competition's rules, not this repo's MIT license.
 
 ### 2. Download the dataset
 
@@ -86,14 +88,17 @@ python train.py
 tensorboard --logdir logs/
 ```
 
-Settings live in [`conf/config.yaml`](./conf/config.yaml) and can be overridden with [Hydra](https://hydra.cc), for example `python train.py model_name=resnet50 batch_size=64`.
+Settings live in [`conf/config.yaml`](./conf/config.yaml) and can be overridden with [Hydra](https://hydra.cc), for example `python train.py model_name=resnet50 batch_size=64`. The defaults (`batch_size: 128`, `num_workers: 32`) suit a large machine; on a smaller one, try `batch_size=32 num_workers=4`.
 
 ### 5. Run the demo
 
 ```bash
-git lfs pull   # fetches artifacts/dr-model.ckpt
+curl -L -o artifacts/dr-model.ckpt \
+  https://huggingface.co/spaces/bhimrazy/diabetic-retinopathy-detection/resolve/main/artifacts/dr-model.ckpt
 python app.py
 ```
+
+The trained checkpoint (68 MB) is downloaded from the Hugging Face Space, because Git LFS is turned off for this GitHub repo.
 
 ## Citation
 
